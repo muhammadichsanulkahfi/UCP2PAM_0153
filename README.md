@@ -42,9 +42,41 @@ TernakKU adalah aplikasi Android untuk mengelola katalog hewan ternak.
 
 
 
+
+
 \## Repository
 
 \- main: Source code Android
 
 \- backend: Source code REST API
+
+
+
+\## Modul Katalog Hewan
+
+
+
+Modul katalog digunakan untuk menampilkan data hewan ternak
+
+yang tersimpan pada REST API.
+
+
+
+Informasi yang ditampilkan:
+
+\- Nama hewan
+
+\- Jenis hewan
+
+\- Tanggal lahir
+
+\- Harga
+
+\- Status ketersediaan
+
+
+
+Pengguna harus login terlebih dahulu untuk mengakses katalog.
+
+
 
