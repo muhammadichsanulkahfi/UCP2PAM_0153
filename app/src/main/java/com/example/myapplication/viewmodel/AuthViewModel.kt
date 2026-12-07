@@ -22,36 +22,48 @@ class AuthViewModel : ViewModel() {
     private val _hasilLogin = MutableStateFlow<AuthResponse?>(null)
     val hasilLogin: StateFlow<AuthResponse?> = _hasilLogin
 
+    private val _registerBerhasil = MutableStateFlow(false)
+    val registerBerhasil: StateFlow<Boolean> = _registerBerhasil
+
     fun register(username: String, email: String, password: String) {
         viewModelScope.launch {
             _isLoading.value = true
+            _pesan.value = null
+            _registerBerhasil.value = false
 
-            repository.register(username, email, password)
-                .onSuccess {
-                    _pesan.value = it.message
-                }
-                .onFailure {
-                    _pesan.value = it.message
-                }
-
-            _isLoading.value = false
+            try {
+                repository.register(username, email, password)
+                    .onSuccess {
+                        _pesan.value = it.message
+                        _registerBerhasil.value = true
+                    }
+                    .onFailure {
+                        _pesan.value = it.message ?: "Pendaftaran gagal"
+                        _registerBerhasil.value = false
+                    }
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 
     fun login(email: String, password: String) {
         viewModelScope.launch {
             _isLoading.value = true
+            _pesan.value = null
 
-            repository.login(email, password)
-                .onSuccess {
-                    _hasilLogin.value = it
-                    _pesan.value = it.message
-                }
-                .onFailure {
-                    _pesan.value = it.message
-                }
-
-            _isLoading.value = false
+            try {
+                repository.login(email, password)
+                    .onSuccess {
+                        _hasilLogin.value = it
+                        _pesan.value = it.message
+                    }
+                    .onFailure {
+                        _pesan.value = it.message ?: "Login gagal"
+                    }
+            } finally {
+                _isLoading.value = false
+            }
         }
     }
 }

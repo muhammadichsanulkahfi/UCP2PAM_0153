@@ -16,6 +16,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,9 +38,17 @@ fun RegisterScreen(
     var username by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var errorValidasi by remember { mutableStateOf<String?>(null) }
 
     val isLoading by viewModel.isLoading.collectAsState()
     val pesan by viewModel.pesan.collectAsState()
+    val registerBerhasil by viewModel.registerBerhasil.collectAsState()
+
+    LaunchedEffect(registerBerhasil) {
+        if (registerBerhasil) {
+            onRegisterSuccess()
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -58,20 +67,28 @@ fun RegisterScreen(
 
         OutlinedTextField(
             value = username,
-            onValueChange = { username = it },
+            onValueChange = {
+                username = it
+                errorValidasi = null
+            },
             label = { Text("Username") },
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true
+            singleLine = true,
+            enabled = !isLoading
         )
 
         Spacer(modifier = Modifier.height(12.dp))
 
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it },
+            onValueChange = {
+                email = it
+                errorValidasi = null
+            },
             label = { Text("Email") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
+            enabled = !isLoading,
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Email
             )
@@ -81,10 +98,14 @@ fun RegisterScreen(
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = {
+                password = it
+                errorValidasi = null
+            },
             label = { Text("Password") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
+            enabled = !isLoading,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(
                 keyboardType = KeyboardType.Password
@@ -93,24 +114,60 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        if (pesan != null) {
+        if (errorValidasi != null) {
+            Text(
+                text = errorValidasi!!,
+                color = MaterialTheme.colorScheme.error
+            )
+        } else if (pesan != null) {
             Text(
                 text = pesan!!,
-                color = MaterialTheme.colorScheme.primary
+                color = if (registerBerhasil) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.error
+                }
             )
-            Spacer(modifier = Modifier.height(8.dp))
         }
+
+        Spacer(modifier = Modifier.height(8.dp))
 
         Button(
             onClick = {
-                viewModel.register(username, email, password)
-                onRegisterSuccess()
+                when {
+                    username.isBlank() -> {
+                        errorValidasi = "Username wajib diisi"
+                    }
+
+                    email.isBlank() -> {
+                        errorValidasi = "Email wajib diisi"
+                    }
+
+                    !android.util.Patterns.EMAIL_ADDRESS
+                        .matcher(email.trim()).matches() -> {
+                        errorValidasi = "Format email tidak valid"
+                    }
+
+                    password.isBlank() -> {
+                        errorValidasi = "Password wajib diisi"
+                    }
+
+                    password.length < 6 -> {
+                        errorValidasi = "Password minimal 6 karakter"
+                    }
+
+                    else -> {
+                        errorValidasi = null
+                        viewModel.register(
+                            username.trim(),
+                            email.trim(),
+                            password
+                        )
+                    }
+                }
             },
             modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading &&
-                    username.isNotBlank() &&
-                    email.isNotBlank() &&
-                    password.isNotBlank()
+            enabled = !isLoading
         ) {
             if (isLoading) {
                 CircularProgressIndicator()
@@ -121,7 +178,10 @@ fun RegisterScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        TextButton(onClick = onNavigateToLogin) {
+        TextButton(
+            onClick = onNavigateToLogin,
+            enabled = !isLoading
+        ) {
             Text("Sudah punya akun? Login")
         }
     }
