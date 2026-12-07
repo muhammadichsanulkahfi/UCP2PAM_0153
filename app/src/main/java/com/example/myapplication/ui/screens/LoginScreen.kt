@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -24,7 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.viewmodel.AuthViewModel
@@ -59,107 +60,133 @@ fun LoginScreen(
         Text(
             text = "TernakKU",
             style = MaterialTheme.typography.headlineLarge,
+            fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.primary
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Text(text = "Silakan masuk ke akun Anda")
-
-        Spacer(modifier = Modifier.height(32.dp))
-
-        OutlinedTextField(
-            value = email,
-            onValueChange = {
-                email = it
-                errorValidasi = null
-            },
-            label = { Text("Email") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !isLoading,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Email
-            )
+        Text(
+            text = "Kelola peternakan dengan lebih mudah",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
-        OutlinedTextField(
-            value = password,
-            onValueChange = {
-                password = it
-                errorValidasi = null
-            },
-            label = { Text("Password") },
+        Card(
             modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            enabled = !isLoading,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(
-                keyboardType = KeyboardType.Password
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 4.dp
             )
-        )
+        ) {
+            Column(
+                modifier = Modifier.padding(20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text(
+                    text = "Selamat Datang",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
 
-        Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
-        if (errorValidasi != null) {
-            Text(
-                text = errorValidasi!!,
-                color = MaterialTheme.colorScheme.error
-            )
-        } else if (pesan != null) {
-            Text(
-                text = pesan!!,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
+                Text("Silakan masuk ke akun Anda")
 
-        Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(24.dp))
 
-        Button(
-            onClick = {
-                when {
-                    email.isBlank() -> {
-                        errorValidasi = "Email wajib diisi"
-                    }
-
-                    !android.util.Patterns.EMAIL_ADDRESS
-                        .matcher(email.trim()).matches() -> {
-                        errorValidasi = "Format email tidak valid"
-                    }
-
-                    password.isBlank() -> {
-                        errorValidasi = "Password wajib diisi"
-                    }
-
-                    password.length < 6 -> {
-                        errorValidasi = "Password minimal 6 karakter"
-                    }
-
-                    else -> {
+                OutlinedTextField(
+                    value = email,
+                    onValueChange = {
+                        email = it
                         errorValidasi = null
-                        viewModel.login(email.trim(), password)
+                    },
+                    label = { Text("Email") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                OutlinedTextField(
+                    value = password,
+                    onValueChange = {
+                        password = it
+                        errorValidasi = null
+                    },
+                    label = { Text("Password") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading,
+                    visualTransformation = PasswordVisualTransformation()
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (errorValidasi != null) {
+                    Text(
+                        text = errorValidasi!!,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                } else if (pesan != null) {
+                    Text(
+                        text = pesan!!,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Button(
+                    onClick = {
+                        when {
+                            email.isBlank() -> {
+                                errorValidasi = "Email wajib diisi"
+                            }
+
+                            !android.util.Patterns.EMAIL_ADDRESS
+                                .matcher(email.trim()).matches() -> {
+                                errorValidasi = "Format email tidak valid"
+                            }
+
+                            password.isBlank() -> {
+                                errorValidasi = "Password wajib diisi"
+                            }
+
+                            password.length < 6 -> {
+                                errorValidasi = "Password minimal 6 karakter"
+                            }
+
+                            else -> {
+                                errorValidasi = null
+                                viewModel.login(email.trim(), password)
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = !isLoading
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator()
+                    } else {
+                        Text("Login")
                     }
                 }
-            },
-            modifier = Modifier.fillMaxWidth(),
-            enabled = !isLoading
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator()
-            } else {
-                Text("Login")
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                TextButton(
+                    onClick = onNavigateToRegister,
+                    enabled = !isLoading
+                ) {
+                    Text("Belum punya akun? Daftar")
+                }
             }
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        TextButton(
-            onClick = onNavigateToRegister,
-            enabled = !isLoading
-        ) {
-            Text("Belum punya akun? Daftar")
         }
     }
 }
