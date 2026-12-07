@@ -80,3 +80,23 @@ Pengguna harus login terlebih dahulu untuk mengakses katalog.
 
 
 
+\## Modul Autentikasi
+
+
+
+Aplikasi TernakKU menyediakan fitur autentikasi pengguna.
+
+
+
+Fitur autentikasi:
+
+\- Registrasi akun baru
+
+\- Login menggunakan email dan password
+
+\- Validasi input pengguna
+
+\- Penggunaan token JWT
+
+\- Pembatasan akses katalog untuk pengguna yang sudah login
+
