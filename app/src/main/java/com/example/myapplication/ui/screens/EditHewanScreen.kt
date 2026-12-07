@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -21,6 +23,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.model.Hewan
 import com.example.myapplication.viewmodel.HewanViewModel
@@ -76,142 +79,171 @@ fun EditHewanScreen(
     ) {
         Text(
             text = "Edit Data Hewan",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
         )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        OutlinedTextField(
-            value = nama,
-            onValueChange = {
-                nama = it
-                errorValidasi = ""
-            },
-            label = { Text("Nama Hewan") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = jenis,
-            onValueChange = {
-                jenis = it
-                errorValidasi = ""
-            },
-            label = { Text("Jenis Hewan") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = tanggalLahir,
-            onValueChange = {
-                tanggalLahir = it
-                errorValidasi = ""
-            },
-            label = { Text("Tanggal Lahir (YYYY-MM-DD)") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        OutlinedTextField(
-            value = harga,
-            onValueChange = {
-                harga = it
-                errorValidasi = ""
-            },
-            label = { Text("Harga") },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        if (errorValidasi.isNotBlank()) {
-            Text(
-                text = errorValidasi,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        if (pesan != null && pesan != "Hewan berhasil diperbarui") {
-            Text(
-                text = pesan ?: "",
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        Button(
-            onClick = {
-                val hargaAngka = harga.toIntOrNull()
-                val id = hewan.id
-                val tanggalValid = isValidDate(tanggalLahir)
-
-                errorValidasi = when {
-                    nama.isBlank() ->
-                        "Nama hewan wajib diisi"
-
-                    jenis.isBlank() ->
-                        "Jenis hewan wajib diisi"
-
-                    tanggalLahir.isBlank() ->
-                        "Tanggal lahir wajib diisi"
-
-                    !tanggalValid ->
-                        "Format tanggal harus YYYY-MM-DD"
-
-                    hargaAngka == null ->
-                        "Harga harus berupa angka"
-
-                    hargaAngka <= 0 ->
-                        "Harga harus lebih dari 0"
-
-                    id == null ->
-                        "ID hewan tidak ditemukan"
-
-                    else -> ""
-                }
-
-                if (errorValidasi.isEmpty() && id != null) {
-                    viewModel.updateHewan(
-                        "Bearer $token",
-                        id,
-                        Hewan(
-                            id = id,
-                            nama = nama.trim(),
-                            jenis = jenis.trim(),
-                            tanggal_lahir = tanggalLahir,
-                            harga = hargaAngka!!,
-                            status = hewan.status
-                        )
-                    )
-                }
-            },
-            enabled = !isLoading,
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            if (isLoading) {
-                CircularProgressIndicator()
-            } else {
-                Text("Simpan Perubahan")
-            }
-        }
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        Button(
-            onClick = onKembali,
-            modifier = Modifier.fillMaxWidth()
+        Text(
+            text = "Perbarui informasi hewan pada katalog.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+
+        Spacer(modifier = Modifier.height(20.dp))
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
+            elevation = CardDefaults.cardElevation(
+                defaultElevation = 3.dp
+            )
         ) {
-            Text("Kembali")
+            Column(
+                modifier = Modifier.padding(16.dp)
+            ) {
+                OutlinedTextField(
+                    value = nama,
+                    onValueChange = {
+                        nama = it
+                        errorValidasi = ""
+                    },
+                    label = { Text("Nama Hewan") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = jenis,
+                    onValueChange = {
+                        jenis = it
+                        errorValidasi = ""
+                    },
+                    label = { Text("Jenis Hewan") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = tanggalLahir,
+                    onValueChange = {
+                        tanggalLahir = it
+                        errorValidasi = ""
+                    },
+                    label = { Text("Tanggal Lahir (YYYY-MM-DD)") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                OutlinedTextField(
+                    value = harga,
+                    onValueChange = {
+                        harga = it
+                        errorValidasi = ""
+                    },
+                    label = { Text("Harga") },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    enabled = !isLoading
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                if (errorValidasi.isNotBlank()) {
+                    Text(
+                        text = errorValidasi,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                if (pesan != null &&
+                    pesan != "Hewan berhasil diperbarui"
+                ) {
+                    Text(
+                        text = pesan ?: "",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+
+                Button(
+                    onClick = {
+                        val hargaAngka = harga.toIntOrNull()
+                        val id = hewan.id
+
+                        errorValidasi = when {
+                            nama.isBlank() ->
+                                "Nama hewan wajib diisi"
+
+                            jenis.isBlank() ->
+                                "Jenis hewan wajib diisi"
+
+                            tanggalLahir.isBlank() ->
+                                "Tanggal lahir wajib diisi"
+
+                            !isValidDate(tanggalLahir) ->
+                                "Format tanggal harus YYYY-MM-DD"
+
+                            hargaAngka == null ->
+                                "Harga harus berupa angka"
+
+                            hargaAngka <= 0 ->
+                                "Harga harus lebih dari 0"
+
+                            id == null ->
+                                "ID hewan tidak ditemukan"
+
+                            else -> ""
+                        }
+
+                        if (errorValidasi.isEmpty() && id != null) {
+                            viewModel.updateHewan(
+                                "Bearer $token",
+                                id,
+                                Hewan(
+                                    id = id,
+                                    nama = nama.trim(),
+                                    jenis = jenis.trim(),
+                                    tanggal_lahir = tanggalLahir,
+                                    harga = hargaAngka!!,
+                                    status = hewan.status
+                                )
+                            )
+                        }
+                    },
+                    enabled = !isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator()
+                    } else {
+                        Text("Simpan Perubahan")
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                Button(
+                    onClick = onKembali,
+                    enabled = !isLoading,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Kembali")
+                }
+            }
         }
     }
 }
