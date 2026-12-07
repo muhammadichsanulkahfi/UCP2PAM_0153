@@ -3,6 +3,7 @@ package com.example.myapplication.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +16,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.myapplication.model.Hewan
 
@@ -31,13 +33,17 @@ fun DetailHewanScreen(
     ) {
         Text(
             text = "Detail Hewan",
-            style = MaterialTheme.typography.headlineMedium
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold
         )
 
         Spacer(modifier = Modifier.height(20.dp))
 
         Card(
             modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface
+            ),
             elevation = CardDefaults.cardElevation(
                 defaultElevation = 4.dp
             )
@@ -47,17 +53,18 @@ fun DetailHewanScreen(
             ) {
                 Text(
                     text = hewan.nama,
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
                 )
 
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(16.dp))
 
-                Text("ID Hewan: ${hewan.id ?: "-"}")
-                Text("Nama: ${hewan.nama}")
-                Text("Jenis: ${hewan.jenis}")
-                Text("Tanggal Lahir: ${hewan.tanggal_lahir ?: "-"}")
-                Text("Harga: Rp ${hewan.harga}")
-                Text("Status: ${hewan.status}")
+                DetailItem("ID Hewan", hewan.id?.toString() ?: "-")
+                DetailItem("Nama", hewan.nama)
+                DetailItem("Jenis", hewan.jenis)
+                DetailItem("Tanggal Lahir", hewan.tanggal_lahir ?: "-")
+                DetailItem("Harga", "Rp ${hewan.harga}")
+                DetailItem("Status", hewan.status)
             }
         }
 
@@ -69,5 +76,28 @@ fun DetailHewanScreen(
         ) {
             Text("Kembali ke Katalog")
         }
+    }
+}
+
+@Composable
+fun DetailItem(
+    label: String,
+    value: String
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 6.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyLarge
+        )
     }
 }
