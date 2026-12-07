@@ -79,11 +79,27 @@ fun KatalogScreen(
             Text("Tambah Hewan")
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
         Button(
             onClick = onKembali,
             modifier = Modifier.fillMaxWidth()
         ) {
             Text("Kembali")
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Button(
+            onClick = {
+                if (token.isNotBlank()) {
+                    viewModel.getHewan("Bearer $token")
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            enabled = !isLoading
+        ) {
+            Text("Refresh Katalog")
         }
 
         Spacer(modifier = Modifier.height(12.dp))
