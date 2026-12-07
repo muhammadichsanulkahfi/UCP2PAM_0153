@@ -100,3 +100,21 @@ Fitur autentikasi:
 
 \- Pembatasan akses katalog untuk pengguna yang sudah login
 
+
+
+\## Teknologi Android
+
+
+
+Aplikasi TernakKU dikembangkan menggunakan:
+
+\- Kotlin sebagai bahasa pemrograman
+
+\- Jetpack Compose untuk antarmuka
+
+\- ViewModel untuk pengelolaan data UI
+
+\- Retrofit untuk komunikasi dengan REST API
+
+\- Material 3 untuk komponen tampilan
+
